@@ -382,3 +382,16 @@
 .sun-disc { width: 260px; height: 260px; }
 .orbit-one { width: 350px; height: 350px; }
 .orbit-two { width: 435px; height: 435px; }
+
+/* Commit 3: make donor search and result states easier to scan */
+.search-section { padding-block: 106px 100px; }
+.section-heading h2 { font-size: 55px; }
+.search-card { min-height: 100px; margin-top: 39px; padding: 17px 18px 17px 26px; border-radius: 18px; box-shadow: 0 18px 48px #4935250d; }
+.field-icon { width: 42px; height: 42px; flex-basis: 42px; }
+.search-button { min-height: 52px; border-radius: 12px; }
+.donor-grid { gap: 14px; }
+.donor-card { padding: 17px; border-radius: 14px; background: #fff; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.donor-card:hover { transform: translateY(-3px); border-color: #e3c6bc; box-shadow: 0 12px 28px #4935250d; }
+.blood-badge { width: 46px; height: 46px; flex-basis: 46px; font-size: 16px; }
+.icon-button { border-radius: 10px; }
+.empty-results { border-radius: 14px; background: #fff; }
