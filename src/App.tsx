@@ -69,6 +69,7 @@ function App() {
   const [donors, setDonors] = useState<Donor[]>([])
   const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [authLoading, setAuthLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
   const searchController = useRef<AbortController | null>(null)
@@ -123,6 +124,8 @@ function App() {
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (authLoading) return
+    setAuthLoading(true)
     const formData = new FormData(event.currentTarget)
     const isRegister = modal === 'register'
     try {
@@ -138,6 +141,8 @@ function App() {
       setNotice(isRegister ? 'Your account is ready. Add a donor profile to get started.' : 'Welcome back.')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not sign in.')
+    } finally {
+      setAuthLoading(false)
     }
   }
 
