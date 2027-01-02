@@ -368,10 +368,10 @@ function App() {
               {modal === 'donor' ? <>
                 <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="How should we call you?" /></label>
                 <label>Blood group<select name="blood_group" required defaultValue=""><option value="" disabled>Select blood group</option>{bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}</select></label>
-                <label>City<input name="city" required maxLength={100} placeholder="Where are you based?" /></label>
+                <label>City<input name="city" autoComplete="address-level2" required maxLength={100} placeholder="Where are you based?" /></label>
               </> : <>
                 <label>Blood group needed<select name="blood_group" required defaultValue=""><option value="" disabled>Select blood group</option>{bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}</select></label>
-                <label>City<input name="city" required maxLength={100} placeholder="Where is help needed?" /></label>
+                <label>City<input name="city" autoComplete="address-level2" required maxLength={100} placeholder="Where is help needed?" /></label>
                 <label>Units needed<input name="units" type="number" min="1" max="20" required placeholder="1" /></label>
                 <label>Additional details <span className="optional-label">(optional)</span><textarea name="notes" rows={3} maxLength={1000} placeholder="Anything else donors should know?" /></label>
               </>}
