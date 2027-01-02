@@ -211,13 +211,13 @@ function App() {
           <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#find-donors" onClick={() => setMenuOpen(false)}>Find a donor</a>
           <a href="#impact" onClick={() => setMenuOpen(false)}>Our impact</a>
-          {user && <button className="nav-action" onClick={() => { setMenuOpen(false); void loadRequests() }}>My requests</button>}
+          {user && <button className="nav-action" disabled={requestsLoading} onClick={() => { setMenuOpen(false); void loadRequests() }}>{requestsLoading ? 'Loading requests…' : 'My requests'}</button>}
         </nav>
         <div className="header-actions">
           {user ? (
             <>
               <span className="signed-in"><span className="online-dot" /> Signed in</span>
-              <button className="sign-in" onClick={loadRequests}>My requests</button>
+              <button className="sign-in" onClick={loadRequests} disabled={requestsLoading}>{requestsLoading ? 'Loading requests…' : 'My requests'}</button>
               <button className="button button-outline button-small" onClick={signOut} disabled={signOutLoading} aria-busy={signOutLoading}>{signOutLoading ? 'Signing out…' : 'Sign out'}</button>
             </>
           ) : (
