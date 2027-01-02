@@ -195,7 +195,7 @@ function App() {
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
-        <a className="brand" href="#" aria-label="LifeDrop home">
+        <a className="brand" href="#main-content" aria-label="LifeDrop home">
           <span className="brand-mark"><Droplet size={20} fill="currentColor" /></span>
           <span>life<span className="brand-light">drop</span></span>
         </a>
@@ -333,7 +333,7 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <a className="brand footer-brand" href="#"><span className="brand-mark"><Droplet size={18} fill="currentColor" /></span><span>life<span className="brand-light">drop</span></span></a>
+        <a className="brand footer-brand" href="#main-content"><span className="brand-mark"><Droplet size={18} fill="currentColor" /></span><span>life<span className="brand-light">drop</span></span></a>
         <span className="footer-note">Made with care, for the moments that matter.</span>
         <a className="footer-help" href="#how-it-works"><CircleHelp size={15} /> How to help</a>
         <span className="footer-copy">© 2026 LifeDrop</span>
