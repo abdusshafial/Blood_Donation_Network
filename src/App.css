@@ -369,3 +369,16 @@
 .button { border-radius: 999px; }
 .button-small { min-height: 41px; padding-inline: 18px; }
 .button-red { box-shadow: 0 7px 18px #bd473b30; }
+
+/* Commit 2: give the hero a bolder editorial layout */
+.hero { min-height: 620px; grid-template-columns: 1fr .94fr; gap: 6%; padding-block: 50px 58px; }
+.hero-copy { padding-left: 18px; }
+.hero h1 { font-size: clamp(58px, 6.6vw, 88px); line-height: .96; letter-spacing: -4px; }
+.hero-description { max-width: 390px; font-size: 14px; line-height: 1.8; }
+.hero-actions { gap: 20px; }
+.hero-actions .button-red { padding-inline: 24px; }
+.hero-social-proof { margin-top: 43px; }
+.hero-art { height: 510px; border-radius: 24px 24px 24px 5px; box-shadow: 0 24px 60px #583d2a18; }
+.sun-disc { width: 260px; height: 260px; }
+.orbit-one { width: 350px; height: 350px; }
+.orbit-two { width: 435px; height: 435px; }
