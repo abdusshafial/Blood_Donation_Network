@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -60,6 +60,14 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+function formatRequestDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value))
+}
+
+function formatRequestStatus(value: string) {
+  return value.charAt(0).toLocaleUpperCase() + value.slice(1)
+}
+
 function App() {
   const [modal, setModal] = useState<ModalName>(null)
   const [user, setUser] = useState<User | null>(null)
@@ -69,8 +77,13 @@ function App() {
   const [donors, setDonors] = useState<Donor[]>([])
   const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [authLoading, setAuthLoading] = useState(false)
+  const [saveLoading, setSaveLoading] = useState(false)
+  const [signOutLoading, setSignOutLoading] = useState(false)
+  const [requestsLoading, setRequestsLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
+  const searchController = useRef<AbortController | null>(null)
 
   useEffect(() => {
     api<{ user: User | null }>('/auth/me')
@@ -78,8 +91,20 @@ function App() {
       .catch(() => setUser(null))
   }, [])
 
+  useEffect(() => {
+    if (!modal) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setModal(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [modal])
+
   async function searchDonors(event?: FormEvent) {
     event?.preventDefault()
+    searchController.current?.abort()
+    const controller = new AbortController()
+    searchController.current = controller
     setLoading(true)
     setSearched(true)
     setNotice('')
@@ -87,28 +112,35 @@ function App() {
     if (bloodGroup) params.set('blood_group', bloodGroup)
     if (city.trim()) params.set('city', city.trim())
     try {
-      const result = await api<{ donors: Donor[] }>(`/donors?${params.toString()}`)
+      const result = await api<{ donors: Donor[] }>(`/donors?${params.toString()}`, { signal: controller.signal })
       setDonors(result.donors)
     } catch (error) {
+      if (controller.signal.aborted) return
       setDonors([])
       setNotice(error instanceof Error ? error.message : 'Could not load donors.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
   async function signOut() {
+    if (signOutLoading) return
+    setSignOutLoading(true)
     try {
       await api('/auth/logout', { method: 'POST' })
       setUser(null)
       setNotice('You have been signed out.')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not sign out.')
+    } finally {
+      setSignOutLoading(false)
     }
   }
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (authLoading) return
+    setAuthLoading(true)
     const formData = new FormData(event.currentTarget)
     const isRegister = modal === 'register'
     try {
@@ -124,11 +156,15 @@ function App() {
       setNotice(isRegister ? 'Your account is ready. Add a donor profile to get started.' : 'Welcome back.')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not sign in.')
+    } finally {
+      setAuthLoading(false)
     }
   }
 
   async function submitProtectedForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (saveLoading) return
+    setSaveLoading(true)
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form).entries())
     const isDonor = modal === 'donor'
@@ -143,10 +179,14 @@ function App() {
       if (!isDonor) void loadRequests()
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not save your information.')
+    } finally {
+      setSaveLoading(false)
     }
   }
 
   async function loadRequests() {
+    if (requestsLoading) return
+    setRequestsLoading(true)
     try {
       const result = await api<{ requests: BloodRequest[] }>('/requests/mine')
       setMyRequests(result.requests)
@@ -154,6 +194,8 @@ function App() {
       setModal('requests')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not load your requests.')
+    } finally {
+      setRequestsLoading(false)
     }
   }
 
@@ -164,26 +206,27 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
-        <a className="brand" href="#" aria-label="LifeDrop home">
+        <a className="brand" href="#main-content" aria-label="LifeDrop home">
           <span className="brand-mark"><Droplet size={20} fill="currentColor" /></span>
           <span>life<span className="brand-light">drop</span></span>
         </a>
-        <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>
+        <button type="button" className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-        <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
+        <nav id="main-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#find-donors" onClick={() => setMenuOpen(false)}>Find a donor</a>
           <a href="#impact" onClick={() => setMenuOpen(false)}>Our impact</a>
-          {user && <button className="nav-action" onClick={() => { setMenuOpen(false); void loadRequests() }}>My requests</button>}
+          {user && <button className="nav-action" disabled={requestsLoading} onClick={() => { setMenuOpen(false); void loadRequests() }}>{requestsLoading ? 'Loading requests…' : 'My requests'}</button>}
         </nav>
         <div className="header-actions">
           {user ? (
             <>
               <span className="signed-in"><span className="online-dot" /> Signed in</span>
-              <button className="sign-in" onClick={loadRequests}>My requests</button>
-              <button className="button button-outline button-small" onClick={signOut}>Sign out</button>
+              <button className="sign-in" onClick={loadRequests} disabled={requestsLoading}>{requestsLoading ? 'Loading requests…' : 'My requests'}</button>
+              <button className="button button-outline button-small" onClick={signOut} disabled={signOutLoading} aria-busy={signOutLoading}>{signOutLoading ? 'Signing out…' : 'Sign out'}</button>
             </>
           ) : (
             <>
@@ -196,7 +239,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> A LITTLE GESTURE. A LIFETIME OF HOPE.</div>
@@ -217,7 +260,7 @@ function App() {
               <div><strong>Good things start with people like you.</strong><span>Join a caring community near you.</span></div>
             </div>
           </div>
-          <div className="hero-art" aria-label="Illustration of a blood donation">
+          <div className="hero-art" role="img" aria-label="Illustration of a blood donation">
             <div className="art-topline"><span>THE GIFT OF LIFE</span><span>01 / 03</span></div>
             <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
             <div className="sun-disc" />
@@ -243,7 +286,7 @@ function App() {
             <div><div className="eyebrow"><span className="eyebrow-line" /> FIND YOUR COMMUNITY</div><h2>Help is closer<br className="mobile-break" /> than you think.</h2></div>
             <p>Search registered donors by blood group and city. Donor contact details are never shown publicly.</p>
           </div>
-          <form className="search-card" onSubmit={searchDonors}>
+          <form className="search-card" role="search" onSubmit={searchDonors}>
             <label className="search-field">
               <span className="field-icon"><Droplet size={18} /></span>
               <span className="field-copy"><span>Blood group</span>
@@ -256,7 +299,7 @@ function App() {
             <span className="search-separator" />
             <label className="search-field location-field">
               <span className="field-icon"><MapPin size={18} /></span>
-              <span className="field-copy"><span>Your city</span><input aria-label="Your city" name="city" placeholder="e.g. Dhaka" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} /></span>
+              <span className="field-copy"><span>Your city</span><input aria-label="Your city" name="city" type="search" autoComplete="address-level2" placeholder="e.g. Dhaka" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} /></span>
             </label>
             <button type="submit" className="button button-red search-button" disabled={loading}>
               {loading ? <LoaderCircle size={17} className="spin" /> : <Search size={17} />} Search donors
@@ -270,7 +313,7 @@ function App() {
                 {donors.map((donor) => <article className="donor-card" key={donor.id}>
                   <span className="blood-badge">{donor.blood_group}</span>
                   <div><h4>{donor.name}</h4><p><MapPin size={14} /> {donor.city}</p></div>
-                  <button className="icon-button" aria-label="Create a blood request" onClick={() => openProtectedModal('request')}><ArrowUpRight size={17} /></button>
+                  <button className="icon-button" aria-label={`Open blood request form near ${donor.city}`} onClick={() => openProtectedModal('request')}><ArrowUpRight size={17} /></button>
                 </article>)}
               </div> : !loading && <div className="empty-results"><Search size={20} /><span>{notice ? 'The donor directory is unavailable right now.' : 'No matches just yet. Try another blood group or city.'}</span></div>}
             </div>
@@ -303,10 +346,10 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <a className="brand footer-brand" href="#"><span className="brand-mark"><Droplet size={18} fill="currentColor" /></span><span>life<span className="brand-light">drop</span></span></a>
+        <a className="brand footer-brand" href="#main-content"><span className="brand-mark"><Droplet size={18} fill="currentColor" /></span><span>life<span className="brand-light">drop</span></span></a>
         <span className="footer-note">Made with care, for the moments that matter.</span>
         <a className="footer-help" href="#how-it-works"><CircleHelp size={15} /> How to help</a>
-        <span className="footer-copy">© 2026 LifeDrop</span>
+        <span className="footer-copy">© {new Date().getFullYear()} LifeDrop</span>
       </footer>
 
       {modal && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null) }}>
@@ -317,11 +360,11 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-line" /> YOUR COMMUNITY IS HERE</div>
             <h2 id="modal-title">{modal === 'register' ? 'A little good starts here.' : 'Welcome back.'}</h2>
             <p className="modal-description">{modal === 'register' ? 'Create your secure account to join the LifeDrop community.' : 'Sign in to manage your donor profile and blood requests.'}</p>
-            <form className="modal-form" onSubmit={submitAuth}>
-              <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></label>
+            <form className="modal-form" aria-busy={authLoading} onSubmit={submitAuth}>
+              <label>Email address<input name="email" type="email" autoComplete="email" autoFocus required maxLength={254} placeholder="you@example.com" /></label>
               <label>Password<input name="password" type="password" autoComplete={modal === 'register' ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} placeholder="At least 10 characters" /></label>
               {notice && <div className="form-error" role="alert">{notice}</div>}
-              <button className="button button-red modal-submit" type="submit">{modal === 'register' ? 'Create my account' : 'Sign in'} <ArrowRight size={17} /></button>
+              <button className="button button-red modal-submit" type="submit" disabled={authLoading}>{authLoading ? <LoaderCircle size={17} className="spin" /> : modal === 'register' ? 'Create my account' : 'Sign in'} {!authLoading && <ArrowRight size={17} />}</button>
             </form>
             <p className="modal-switch">{modal === 'register' ? 'Already part of the community?' : 'New to LifeDrop?'} <button onClick={() => { setNotice(''); setModal(modal === 'register' ? 'login' : 'register') }}>{modal === 'register' ? 'Sign in' : 'Create an account'}</button></p>
           </> : modal === 'requests' ? <>
@@ -331,7 +374,7 @@ function App() {
             {myRequests.length ? <div className="request-list">
               {myRequests.map((request) => <article className="request-row" key={request.id}>
                 <span className="blood-badge">{request.blood_group}</span>
-                <div><h4>{request.city} · {request.units} {request.units === 1 ? 'unit' : 'units'}</h4><p>{new Date(request.created_at).toLocaleDateString()} · {request.status}</p></div>
+                <div><h4>{request.city} · {request.units} {request.units === 1 ? 'unit' : 'units'}</h4><p>{formatRequestDate(request.created_at)} · {formatRequestStatus(request.status)}</p></div>
               </article>)}
             </div> : <div className="empty-results"><Heart size={18} /><span>You have not made a blood request yet.</span></div>}
             <button className="button button-red modal-submit" onClick={() => setModal('request')}>Create a request <ArrowRight size={17} /></button>
@@ -339,19 +382,19 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-line" /> {modal === 'donor' ? 'YOUR GIFT, YOUR CHOICE' : 'HELP SOMEONE FIND HOPE'}</div>
             <h2 id="modal-title">{modal === 'donor' ? 'Become a donor.' : 'Make a blood request.'}</h2>
             <p className="modal-description">{modal === 'donor' ? 'Only your name, blood group, and city appear in search.' : 'Share the details needed to help your community respond.'}</p>
-            <form className="modal-form" onSubmit={submitProtectedForm}>
+            <form className="modal-form" aria-busy={saveLoading} onSubmit={submitProtectedForm}>
               {modal === 'donor' ? <>
                 <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="How should we call you?" /></label>
                 <label>Blood group<select name="blood_group" required defaultValue=""><option value="" disabled>Select blood group</option>{bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}</select></label>
-                <label>City<input name="city" required maxLength={100} placeholder="Where are you based?" /></label>
+                <label>City<input name="city" autoComplete="address-level2" required maxLength={100} placeholder="Where are you based?" /></label>
               </> : <>
                 <label>Blood group needed<select name="blood_group" required defaultValue=""><option value="" disabled>Select blood group</option>{bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}</select></label>
-                <label>City<input name="city" required maxLength={100} placeholder="Where is help needed?" /></label>
+                <label>City<input name="city" autoComplete="address-level2" required maxLength={100} placeholder="Where is help needed?" /></label>
                 <label>Units needed<input name="units" type="number" min="1" max="20" required placeholder="1" /></label>
                 <label>Additional details <span className="optional-label">(optional)</span><textarea name="notes" rows={3} maxLength={1000} placeholder="Anything else donors should know?" /></label>
               </>}
               {notice && <div className="form-error" role="alert">{notice}</div>}
-              <button className="button button-red modal-submit" type="submit">{modal === 'donor' ? 'Save donor profile' : 'Submit request'} <ArrowRight size={17} /></button>
+              <button className="button button-red modal-submit" type="submit" disabled={saveLoading}>{saveLoading ? <LoaderCircle size={17} className="spin" /> : modal === 'donor' ? 'Save donor profile' : 'Submit request'} {!saveLoading && <ArrowRight size={17} />}</button>
             </form>
           </>}
         </section>

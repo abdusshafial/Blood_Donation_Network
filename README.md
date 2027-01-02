@@ -47,6 +47,17 @@ A blood-donation community app with a React + TypeScript frontend, a Rust API, a
 
 The API uses HttpOnly, SameSite=Lax session cookies; stores only a SHA-256 digest of random session tokens; checks browser origins on state-changing requests; and never returns account email addresses from the public donor search.
 
+## Project checks
+
+Run the frontend lint and production build from the project root:
+
+```powershell
+npm run lint
+npm run build
+```
+
+Run `cargo check` from `server` to check the Rust API without starting the database-backed service.
+
 ## Main API routes
 
 | Method | Route | Access |
