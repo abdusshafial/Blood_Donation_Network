@@ -364,7 +364,7 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-line" /> {modal === 'donor' ? 'YOUR GIFT, YOUR CHOICE' : 'HELP SOMEONE FIND HOPE'}</div>
             <h2 id="modal-title">{modal === 'donor' ? 'Become a donor.' : 'Make a blood request.'}</h2>
             <p className="modal-description">{modal === 'donor' ? 'Only your name, blood group, and city appear in search.' : 'Share the details needed to help your community respond.'}</p>
-            <form className="modal-form" onSubmit={submitProtectedForm}>
+            <form className="modal-form" aria-busy={saveLoading} onSubmit={submitProtectedForm}>
               {modal === 'donor' ? <>
                 <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="How should we call you?" /></label>
                 <label>Blood group<select name="blood_group" required defaultValue=""><option value="" disabled>Select blood group</option>{bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}</select></label>
@@ -376,7 +376,7 @@ function App() {
                 <label>Additional details <span className="optional-label">(optional)</span><textarea name="notes" rows={3} maxLength={1000} placeholder="Anything else donors should know?" /></label>
               </>}
               {notice && <div className="form-error" role="alert">{notice}</div>}
-              <button className="button button-red modal-submit" type="submit">{modal === 'donor' ? 'Save donor profile' : 'Submit request'} <ArrowRight size={17} /></button>
+              <button className="button button-red modal-submit" type="submit" disabled={saveLoading}>{saveLoading ? <LoaderCircle size={17} className="spin" /> : modal === 'donor' ? 'Save donor profile' : 'Submit request'} {!saveLoading && <ArrowRight size={17} />}</button>
             </form>
           </>}
         </section>
