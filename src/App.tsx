@@ -79,6 +79,15 @@ function App() {
       .catch(() => setUser(null))
   }, [])
 
+  useEffect(() => {
+    if (!modal) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setModal(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [modal])
+
   async function searchDonors(event?: FormEvent) {
     event?.preventDefault()
     searchController.current?.abort()
