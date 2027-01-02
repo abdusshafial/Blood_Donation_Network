@@ -395,3 +395,18 @@
 .blood-badge { width: 46px; height: 46px; flex-basis: 46px; font-size: 16px; }
 .icon-button { border-radius: 10px; }
 .empty-results { border-radius: 14px; background: #fff; }
+
+/* Commit 4: add depth to the information sections */
+.trust-strip { min-height: 82px; padding-inline: 29px; border-radius: 16px; background: #fff; }
+.trust-item { font-size: 11px; }
+.how-section { padding-block: 92px 100px; }
+.steps-grid { gap: 18px; margin-top: 48px; }
+.step-card { min-height: 224px; padding: 28px; border-radius: 18px; transition: transform .2s ease, box-shadow .2s ease; }
+.step-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px #4935250c; }
+.step-icon { width: 44px; height: 44px; }
+.step-card h3 { font-size: 22px; }
+.step-card p { font-size: 11px; }
+.impact-section { min-height: 350px; padding-inline: 70px; border-radius: 24px 24px 24px 6px; }
+.impact-copy h2 { font-size: 48px; }
+.privacy-section { padding: 24px 28px; border-radius: 16px; }
+.site-footer { min-height: 82px; }
