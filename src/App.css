@@ -410,3 +410,29 @@
 .impact-copy h2 { font-size: 48px; }
 .privacy-section { padding: 24px 28px; border-radius: 16px; }
 .site-footer { min-height: 82px; }
+
+/* Commit 5: tune the refreshed layout for smaller screens */
+@media (max-width: 900px) {
+  .app-shell { width: min(100% - 48px, 760px); }
+  .hero { min-height: 560px; gap: 4%; }
+  .hero-art { height: 430px; }
+  .search-section, .how-section { padding-inline: 5px; }
+  .impact-section { padding-inline: 42px; }
+}
+@media (max-width: 650px) {
+  .app-shell { width: min(100% - 32px, 500px); }
+  .site-header { height: 72px; }
+  .header-actions { gap: 8px; }
+  .header-actions .button { border-radius: 999px; }
+  .hero { padding-top: 42px; gap: 26px; }
+  .hero h1 { font-size: clamp(52px, 13.8vw, 70px); letter-spacing: -3px; }
+  .hero-art { height: 350px; border-radius: 20px 20px 20px 5px; }
+  .trust-strip { border-radius: 12px; }
+  .search-section { padding-top: 62px; }
+  .section-heading h2 { font-size: 42px; }
+  .search-card { border-radius: 16px; }
+  .donor-card { border-radius: 12px; }
+  .step-card { border-radius: 14px; }
+  .impact-section { border-radius: 18px 18px 18px 5px; padding-inline: 24px; }
+  .privacy-section { border-radius: 13px; }
+}
