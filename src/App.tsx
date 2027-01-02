@@ -213,7 +213,7 @@ function App() {
             <>
               <span className="signed-in"><span className="online-dot" /> Signed in</span>
               <button className="sign-in" onClick={loadRequests}>My requests</button>
-              <button className="button button-outline button-small" onClick={signOut}>Sign out</button>
+              <button className="button button-outline button-small" onClick={signOut} disabled={signOutLoading} aria-busy={signOutLoading}>{signOutLoading ? 'Signing out…' : 'Sign out'}</button>
             </>
           ) : (
             <>
