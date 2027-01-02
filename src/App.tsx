@@ -70,6 +70,7 @@ function App() {
   const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
   const [authLoading, setAuthLoading] = useState(false)
+  const [saveLoading, setSaveLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
   const searchController = useRef<AbortController | null>(null)
@@ -148,6 +149,8 @@ function App() {
 
   async function submitProtectedForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (saveLoading) return
+    setSaveLoading(true)
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form).entries())
     const isDonor = modal === 'donor'
@@ -162,6 +165,8 @@ function App() {
       if (!isDonor) void loadRequests()
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not save your information.')
+    } finally {
+      setSaveLoading(false)
     }
   }
 
