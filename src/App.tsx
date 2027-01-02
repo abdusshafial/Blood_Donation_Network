@@ -60,6 +60,10 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+function formatRequestDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value))
+}
+
 function App() {
   const [modal, setModal] = useState<ModalName>(null)
   const [user, setUser] = useState<User | null>(null)
@@ -366,7 +370,7 @@ function App() {
             {myRequests.length ? <div className="request-list">
               {myRequests.map((request) => <article className="request-row" key={request.id}>
                 <span className="blood-badge">{request.blood_group}</span>
-                <div><h4>{request.city} · {request.units} {request.units === 1 ? 'unit' : 'units'}</h4><p>{new Date(request.created_at).toLocaleDateString()} · {request.status}</p></div>
+                <div><h4>{request.city} · {request.units} {request.units === 1 ? 'unit' : 'units'}</h4><p>{formatRequestDate(request.created_at)} · {request.status}</p></div>
               </article>)}
             </div> : <div className="empty-results"><Heart size={18} /><span>You have not made a blood request yet.</span></div>}
             <button className="button button-red modal-submit" onClick={() => setModal('request')}>Create a request <ArrowRight size={17} /></button>
