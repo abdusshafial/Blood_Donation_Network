@@ -258,7 +258,7 @@ function App() {
             <div><div className="eyebrow"><span className="eyebrow-line" /> FIND YOUR COMMUNITY</div><h2>Help is closer<br className="mobile-break" /> than you think.</h2></div>
             <p>Search registered donors by blood group and city. Donor contact details are never shown publicly.</p>
           </div>
-          <form className="search-card" onSubmit={searchDonors}>
+          <form className="search-card" role="search" onSubmit={searchDonors}>
             <label className="search-field">
               <span className="field-icon"><Droplet size={18} /></span>
               <span className="field-copy"><span>Blood group</span>
@@ -271,7 +271,7 @@ function App() {
             <span className="search-separator" />
             <label className="search-field location-field">
               <span className="field-icon"><MapPin size={18} /></span>
-              <span className="field-copy"><span>Your city</span><input aria-label="Your city" name="city" placeholder="e.g. Dhaka" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} /></span>
+              <span className="field-copy"><span>Your city</span><input aria-label="Your city" name="city" type="search" autoComplete="address-level2" placeholder="e.g. Dhaka" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} /></span>
             </label>
             <button type="submit" className="button button-red search-button" disabled={loading}>
               {loading ? <LoaderCircle size={17} className="spin" /> : <Search size={17} />} Search donors
