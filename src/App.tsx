@@ -71,6 +71,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [authLoading, setAuthLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
+  const [signOutLoading, setSignOutLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
   const searchController = useRef<AbortController | null>(null)
@@ -114,12 +115,16 @@ function App() {
   }
 
   async function signOut() {
+    if (signOutLoading) return
+    setSignOutLoading(true)
     try {
       await api('/auth/logout', { method: 'POST' })
       setUser(null)
       setNotice('You have been signed out.')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not sign out.')
+    } finally {
+      setSignOutLoading(false)
     }
   }
 
