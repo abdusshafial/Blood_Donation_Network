@@ -349,7 +349,7 @@ function App() {
         <a className="brand footer-brand" href="#main-content"><span className="brand-mark"><Droplet size={18} fill="currentColor" /></span><span>life<span className="brand-light">drop</span></span></a>
         <span className="footer-note">Made with care, for the moments that matter.</span>
         <a className="footer-help" href="#how-it-works"><CircleHelp size={15} /> How to help</a>
-        <span className="footer-copy">© 2026 LifeDrop</span>
+        <span className="footer-copy">© {new Date().getFullYear()} LifeDrop</span>
       </footer>
 
       {modal && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null) }}>
