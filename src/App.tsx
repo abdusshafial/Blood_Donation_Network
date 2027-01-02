@@ -164,6 +164,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <a className="brand" href="#" aria-label="LifeDrop home">
           <span className="brand-mark"><Droplet size={20} fill="currentColor" /></span>
@@ -196,7 +197,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> A LITTLE GESTURE. A LIFETIME OF HOPE.</div>
