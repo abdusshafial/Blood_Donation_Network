@@ -59,6 +59,7 @@
 .sign-in:hover { color: var(--red); }
 .nav-action { padding: 8px 0; border: 0; background: transparent; color: #625e5a; text-align: left; font-size: 12px; cursor: pointer; }
 .nav-action:hover { color: var(--red); }
+.nav-action:disabled,.sign-in:disabled { opacity: .6; cursor: wait; }
 .header-actions { display: flex; align-items: center; gap: 24px; }
 .button {
   border: 0;
