@@ -72,6 +72,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
   const [signOutLoading, setSignOutLoading] = useState(false)
+  const [requestsLoading, setRequestsLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
   const searchController = useRef<AbortController | null>(null)
@@ -176,6 +177,8 @@ function App() {
   }
 
   async function loadRequests() {
+    if (requestsLoading) return
+    setRequestsLoading(true)
     try {
       const result = await api<{ requests: BloodRequest[] }>('/requests/mine')
       setMyRequests(result.requests)
@@ -183,6 +186,8 @@ function App() {
       setModal('requests')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not load your requests.')
+    } finally {
+      setRequestsLoading(false)
     }
   }
 
