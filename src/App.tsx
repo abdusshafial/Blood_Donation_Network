@@ -247,7 +247,7 @@ function App() {
               <div><strong>Good things start with people like you.</strong><span>Join a caring community near you.</span></div>
             </div>
           </div>
-          <div className="hero-art" aria-label="Illustration of a blood donation">
+          <div className="hero-art" role="img" aria-label="Illustration of a blood donation">
             <div className="art-topline"><span>THE GIFT OF LIFE</span><span>01 / 03</span></div>
             <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
             <div className="sun-disc" />
