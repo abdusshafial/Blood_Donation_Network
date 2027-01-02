@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -71,6 +71,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState('')
   const [myRequests, setMyRequests] = useState<BloodRequest[]>([])
+  const searchController = useRef<AbortController | null>(null)
 
   useEffect(() => {
     api<{ user: User | null }>('/auth/me')
@@ -80,6 +81,9 @@ function App() {
 
   async function searchDonors(event?: FormEvent) {
     event?.preventDefault()
+    searchController.current?.abort()
+    const controller = new AbortController()
+    searchController.current = controller
     setLoading(true)
     setSearched(true)
     setNotice('')
@@ -87,13 +91,14 @@ function App() {
     if (bloodGroup) params.set('blood_group', bloodGroup)
     if (city.trim()) params.set('city', city.trim())
     try {
-      const result = await api<{ donors: Donor[] }>(`/donors?${params.toString()}`)
+      const result = await api<{ donors: Donor[] }>(`/donors?${params.toString()}`, { signal: controller.signal })
       setDonors(result.donors)
     } catch (error) {
+      if (controller.signal.aborted) return
       setDonors([])
       setNotice(error instanceof Error ? error.message : 'Could not load donors.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
