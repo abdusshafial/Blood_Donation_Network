@@ -337,11 +337,11 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-line" /> YOUR COMMUNITY IS HERE</div>
             <h2 id="modal-title">{modal === 'register' ? 'A little good starts here.' : 'Welcome back.'}</h2>
             <p className="modal-description">{modal === 'register' ? 'Create your secure account to join the LifeDrop community.' : 'Sign in to manage your donor profile and blood requests.'}</p>
-            <form className="modal-form" onSubmit={submitAuth}>
+            <form className="modal-form" aria-busy={authLoading} onSubmit={submitAuth}>
               <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></label>
               <label>Password<input name="password" type="password" autoComplete={modal === 'register' ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} placeholder="At least 10 characters" /></label>
               {notice && <div className="form-error" role="alert">{notice}</div>}
-              <button className="button button-red modal-submit" type="submit">{modal === 'register' ? 'Create my account' : 'Sign in'} <ArrowRight size={17} /></button>
+              <button className="button button-red modal-submit" type="submit" disabled={authLoading}>{authLoading ? <LoaderCircle size={17} className="spin" /> : modal === 'register' ? 'Create my account' : 'Sign in'} {!authLoading && <ArrowRight size={17} />}</button>
             </form>
             <p className="modal-switch">{modal === 'register' ? 'Already part of the community?' : 'New to LifeDrop?'} <button onClick={() => { setNotice(''); setModal(modal === 'register' ? 'login' : 'register') }}>{modal === 'register' ? 'Sign in' : 'Create an account'}</button></p>
           </> : modal === 'requests' ? <>
